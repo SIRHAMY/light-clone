@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Document why there is no blanket `LightClone` impl for all `Copy` types ([#1](https://github.com/SIRHAMY/light-clone/issues/1))
+
 ## [0.4.0] - 2026-02-01
 
 ### Changed
