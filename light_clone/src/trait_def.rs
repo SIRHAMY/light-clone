@@ -52,6 +52,36 @@
 ///
 /// The compile-time enforcement comes from the generated bounds - if any field doesn't
 /// implement `LightClone`, compilation will fail.
+///
+/// # Why is there no blanket impl for `Copy` types?
+///
+/// Every `Copy` type is cheap to clone, so a blanket implementation
+/// (`impl<T: Copy> LightClone for T`) seems natural. Rust's coherence rules
+/// forbid it: such a blanket impl conflicts with the impls for non-`Copy`
+/// types such as `Arc<T>`, because upstream crates are allowed to add `Copy`
+/// implementations in future versions (error E0119):
+///
+/// ```compile_fail,E0119
+/// trait MarkerTrait {}
+///
+/// impl<T: Copy> MarkerTrait for T {}
+///
+/// // error[E0119]: conflicting implementations of trait `MarkerTrait` for type `Arc<_>`
+/// impl<T> MarkerTrait for std::sync::Arc<T> {}
+/// ```
+///
+/// Expressing this requires specialization, which is not stable. Until then,
+/// implement the marker manually for your own `Copy` types. An empty impl is
+/// all you need:
+///
+/// ```
+/// use light_clone::LightClone;
+///
+/// #[derive(Clone, Copy)]
+/// struct Meters(f32);
+///
+/// impl LightClone for Meters {}
+/// ```
 pub trait LightClone: Clone {
     /// Returns a light clone of the value.
     ///
