@@ -143,6 +143,21 @@ This is useful for:
 - Newtypes wrapping LightClone types
 - Types from external crates where you can't use the derive macro
 
+### Why is there no blanket impl for `Copy` types?
+
+Every `Copy` type is cheap to clone, so a blanket implementation (`impl<T: Copy> LightClone for T`) seems natural. Rust's coherence rules forbid it: such a blanket impl conflicts with the impls for non-`Copy` types such as `Arc<T>`, because upstream crates are allowed to add `Copy` implementations in future versions (error E0119). Expressing this requires specialization, which is not stable.
+
+Until then, implement the marker manually for your own `Copy` types:
+
+```rust
+use light_clone::LightClone;
+
+#[derive(Clone, Copy)]
+struct Meters(f32);
+
+impl LightClone for Meters {}
+```
+
 ## Features
 
 Enable integrations with popular crates via feature flags:
